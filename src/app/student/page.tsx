@@ -1,24 +1,22 @@
-
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { MOCK_SUBJECTS, INITIAL_CLEARANCES } from '@/lib/store';
-import { ClearanceRequest, Subject } from '@/lib/types';
+import { ClearanceRequest } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/status-badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { FileUp, Search, Bell, LogOut, ChevronRight, FileText, Clock, ShieldCheck } from 'lucide-react';
+import { FileUp, Bell, LogOut, ChevronRight, FileText, Clock, ShieldCheck, GraduationCap, Calendar } from 'lucide-react';
 import Link from 'next/link';
 
 export default function StudentDashboard() {
   const [clearances, setClearances] = useState<ClearanceRequest[]>(INITIAL_CLEARANCES);
   const [isRequestOpen, setIsRequestOpen] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState<string>('');
-  const [deadlineDays, setDeadlineDays] = useState(7);
+  const [deadlineDays] = useState(7);
 
   const stats = {
     total: MOCK_SUBJECTS.length,
@@ -60,24 +58,24 @@ export default function StudentDashboard() {
       {/* Header */}
       <header className="sticky top-0 z-10 w-full border-b bg-card/80 backdrop-blur-md">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-primary p-1.5 rounded-lg">
-              <FileUp className="w-5 h-5 text-primary-foreground" />
+          <div className="flex items-center gap-3">
+            <div className="bg-primary p-2 rounded-lg shadow-md shadow-primary/20">
+              <GraduationCap className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="font-bold text-xl text-primary font-headline">ClearPath</span>
+            <span className="font-extrabold text-xl text-foreground tracking-tight">ClearPath <span className="text-primary font-medium">Student</span></span>
           </div>
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" className="relative">
+            <Button variant="ghost" size="icon" className="relative text-muted-foreground">
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-destructive rounded-full" />
             </Button>
-            <div className="hidden md:block text-right">
-              <p className="text-sm font-semibold">John Doe</p>
-              <p className="text-xs text-muted-foreground">ID: 2021-00123</p>
+            <div className="hidden md:flex flex-col items-end border-l pl-4 border-border ml-2">
+              <p className="text-sm font-bold text-foreground leading-none">John Doe</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mt-1">ID: 2021-00123</p>
             </div>
             <Link href="/">
-              <Button variant="ghost" size="icon">
-                <LogOut className="w-5 h-5" />
+              <Button variant="ghost" size="icon" title="Logout">
+                <LogOut className="w-5 h-5 text-muted-foreground" />
               </Button>
             </Link>
           </div>
@@ -85,89 +83,94 @@ export default function StudentDashboard() {
       </header>
 
       <main className="container mx-auto px-4 py-8 max-w-6xl space-y-8">
-        {/* Welcome Section */}
+        {/* Welcome & Deadline Section */}
         <div className="grid md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 space-y-2">
-            <h1 className="text-3xl font-bold font-headline">Welcome back, John</h1>
-            <p className="text-muted-foreground">Track your final clearance status and complete missing requirements.</p>
+          <div className="md:col-span-2 flex flex-col justify-center space-y-2">
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground">Dashboard</h1>
+            <p className="text-muted-foreground text-lg">Final Clearance • Academic Year 2024-2025</p>
           </div>
-          <Card className="bg-primary text-primary-foreground">
+          <Card className="bg-primary border-none shadow-xl shadow-primary/20 overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <Clock className="w-24 h-24" />
+            </div>
             <CardContent className="pt-6">
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-primary-foreground/80 text-sm font-medium">Deadline Countdown</p>
-                  <p className="text-3xl font-bold mt-1">{deadlineDays} Days Left</p>
+              <div className="flex justify-between items-start relative z-10">
+                <div className="space-y-1">
+                  <p className="text-primary-foreground/70 text-xs font-bold uppercase tracking-widest">Filing Period Ends</p>
+                  <p className="text-4xl font-black text-primary-foreground tracking-tighter">{deadlineDays} Days Left</p>
                 </div>
-                <Clock className="w-6 h-6 opacity-80" />
+                <div className="p-2 bg-white/10 rounded-lg">
+                  <Calendar className="w-5 h-5 text-primary-foreground" />
+                </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Progress Card */}
-        <Card className="border-none shadow-md overflow-hidden bg-card">
-          <div className="h-2 bg-muted">
+        <Card className="border-2 border-primary/5 shadow-sm overflow-hidden bg-card">
+          <div className="h-3 bg-muted">
             <div 
-              className="h-full bg-secondary transition-all duration-1000" 
+              className="h-full bg-primary transition-all duration-1000 ease-out" 
               style={{ width: `${progress}%` }}
             />
           </div>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <CardHeader className="flex flex-row items-center justify-between py-6">
             <div className="space-y-1">
-              <CardTitle className="text-lg">Overall Progress</CardTitle>
-              <CardDescription>You have cleared {stats.cleared} out of {stats.total} subjects.</CardDescription>
+              <CardTitle className="text-xl font-bold">Overall Clearance Progress</CardTitle>
+              <CardDescription className="text-sm font-medium">Status: {stats.cleared} Cleared / {stats.total} Total Subjects</CardDescription>
             </div>
-            <div className="text-3xl font-bold text-secondary">{Math.round(progress)}%</div>
+            <div className="text-4xl font-black text-primary tracking-tighter">{Math.round(progress)}%</div>
           </CardHeader>
         </Card>
 
         {/* Subjects Grid */}
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold">Your Subjects</h2>
+          <div className="flex items-center justify-between border-b pb-4 border-primary/10">
+            <h2 className="text-2xl font-bold tracking-tight">Academic Requirements</h2>
             <Dialog open={isRequestOpen} onOpenChange={setIsRequestOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary gap-2">
+                <Button className="bg-primary font-bold shadow-lg shadow-primary/20 px-6 gap-2">
                   <FileUp className="w-4 h-4" />
-                  Request Clearance
+                  Submit Request
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-md">
                 <form onSubmit={handleRequest}>
                   <DialogHeader>
-                    <DialogTitle>New Clearance Request</DialogTitle>
-                    <DialogDescription>
-                      Select a subject and upload your proof of completion.
+                    <DialogTitle className="text-2xl font-bold">New Clearance Filing</DialogTitle>
+                    <DialogDescription className="font-medium">
+                      Select the academic subject and attach required documentation.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label htmlFor="subject">Subject</Label>
+                      <Label htmlFor="subject" className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Course Subject</Label>
                       <select 
                         id="subject"
-                        className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                        className="w-full h-11 px-3 rounded-md border-2 border-input bg-background font-medium focus:border-primary outline-none transition-all"
                         value={selectedSubject}
                         onChange={(e) => setSelectedSubject(e.target.value)}
                         required
                       >
-                        <option value="">Select Subject</option>
+                        <option value="">Select a Course...</option>
                         {MOCK_SUBJECTS.map(s => (
                           <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
                       </select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="proof">Upload Proof (PDF/Image)</Label>
-                      <div className="border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center gap-2 hover:bg-muted/50 transition-colors cursor-pointer">
-                        <FileUp className="w-8 h-8 text-muted-foreground" />
-                        <p className="text-sm text-muted-foreground text-center">
-                          Click or drag file to upload
+                      <Label className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Supporting Document (PDF/JPG)</Label>
+                      <div className="border-2 border-dashed border-primary/20 rounded-xl p-8 flex flex-col items-center justify-center gap-2 hover:bg-primary/5 transition-all cursor-pointer group">
+                        <FileUp className="w-10 h-10 text-primary/40 group-hover:text-primary transition-colors" />
+                        <p className="text-sm font-bold text-muted-foreground group-hover:text-primary transition-colors">
+                          Click to browse or drag files here
                         </p>
                       </div>
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button type="submit" className="w-full">Submit Request</Button>
+                    <Button type="submit" className="w-full h-12 font-bold text-lg">Submit Filing</Button>
                   </DialogFooter>
                 </form>
               </DialogContent>
@@ -178,42 +181,45 @@ export default function StudentDashboard() {
             {MOCK_SUBJECTS.map(subject => {
               const req = getStatusForSubject(subject.id);
               return (
-                <Card key={subject.id} className="hover:shadow-lg transition-all group overflow-hidden">
-                  <CardHeader className="pb-3">
+                <Card key={subject.id} className="border-2 border-transparent hover:border-primary/20 hover:shadow-xl transition-all duration-300 group overflow-hidden bg-card/50 backdrop-blur-sm">
+                  <CardHeader className="pb-4 border-b border-primary/5">
                     <div className="flex justify-between items-start">
                       <div className="space-y-1">
-                        <CardTitle className="text-lg group-hover:text-primary transition-colors">
+                        <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">
                           {subject.name}
                         </CardTitle>
-                        <CardDescription>{subject.instructorName}</CardDescription>
+                        <CardDescription className="font-bold text-xs uppercase tracking-widest text-muted-foreground">Instructor: {subject.instructorName}</CardDescription>
                       </div>
                       <StatusBadge status={req?.status || 'not_started'} />
                     </div>
                   </CardHeader>
-                  <CardContent className="pb-3 text-sm">
+                  <CardContent className="py-4 text-sm font-medium min-h-[80px]">
                     {req?.remarks ? (
-                      <div className="p-3 bg-muted rounded-lg border flex gap-2">
-                        <FileText className="w-4 h-4 mt-0.5 text-muted-foreground" />
-                        <div>
-                          <p className="font-semibold text-xs uppercase text-muted-foreground tracking-wider mb-1">Instructor Note</p>
-                          <p>{req.remarks}</p>
+                      <div className="p-4 bg-primary/5 rounded-lg border border-primary/10 flex gap-3 italic">
+                        <FileText className="w-5 h-5 text-primary/60 shrink-0" />
+                        <div className="space-y-1">
+                          <p className="text-[10px] font-black uppercase text-primary tracking-widest not-italic">Faculty Note</p>
+                          <p className="text-foreground/80 leading-relaxed text-sm">"{req.remarks}"</p>
                         </div>
                       </div>
                     ) : (
-                      <p className="text-muted-foreground">
-                        {req?.status === 'pending' ? 'Your request is currently under review.' : 
-                         req?.status === 'approved' ? 'All requirements met for this subject.' :
-                         'No clearance request submitted yet.'}
-                      </p>
+                      <div className="flex items-center gap-3 text-muted-foreground">
+                        <Clock className="w-4 h-4 opacity-50" />
+                        <p>
+                          {req?.status === 'pending' ? 'Filing is currently being evaluated.' : 
+                           req?.status === 'approved' ? 'Final clearance criteria achieved.' :
+                           'No academic clearance filing submitted.'}
+                        </p>
+                      </div>
                     )}
                   </CardContent>
-                  <CardFooter className="pt-0 flex justify-between">
-                    <p className="text-xs text-muted-foreground">
-                      Last Updated: {req ? new Date(req.updatedAt).toLocaleDateString() : 'N/A'}
+                  <CardFooter className="pt-2 flex justify-between items-center bg-muted/30 py-3">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                      Last Update: {req ? new Date(req.updatedAt).toLocaleDateString() : 'None'}
                     </p>
                     {req?.status === 'approved' && (
-                      <Button variant="ghost" size="sm" className="h-8 text-xs text-primary gap-1">
-                        Download Cert <ChevronRight className="w-3 h-3" />
+                      <Button variant="ghost" size="sm" className="h-7 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/10 gap-1 pr-0">
+                        View Certificate <ChevronRight className="w-3 h-3" />
                       </Button>
                     )}
                   </CardFooter>
@@ -223,17 +229,19 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        {/* Footer Actions */}
+        {/* Completion Milestone */}
         {stats.cleared === stats.total && stats.total > 0 && (
-          <div className="bg-emerald-50 border border-emerald-200 p-8 rounded-2xl text-center space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <div className="inline-block p-4 bg-emerald-100 rounded-full mb-2">
-              <ShieldCheck className="w-12 h-12 text-emerald-600" />
+          <div className="bg-primary/5 border-2 border-primary/10 p-12 rounded-3xl text-center space-y-6 shadow-2xl shadow-primary/5 animate-in fade-in zoom-in duration-1000">
+            <div className="inline-block p-6 bg-primary rounded-full shadow-xl shadow-primary/30">
+              <ShieldCheck className="w-16 h-16 text-primary-foreground" />
             </div>
-            <h2 className="text-2xl font-bold text-emerald-900">Congratulations!</h2>
-            <p className="text-emerald-700 max-w-md mx-auto">
-              You have been cleared for all subjects. You can now download your official digital clearance certificate.
-            </p>
-            <Button className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 h-12">
+            <div className="space-y-2">
+              <h2 className="text-4xl font-black text-foreground tracking-tighter">Clearance Accomplished</h2>
+              <p className="text-muted-foreground text-lg max-w-xl mx-auto font-medium">
+                You have successfully fulfilled all academic requirements for the semester. Your digital clearance certificate is now available.
+              </p>
+            </div>
+            <Button className="bg-primary text-primary-foreground font-black px-12 h-14 text-lg shadow-xl shadow-primary/20 hover:scale-105 transition-transform">
               Generate Digital Certificate
             </Button>
           </div>
