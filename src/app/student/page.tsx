@@ -1,25 +1,24 @@
 "use client";
 
 import { useState } from 'react';
-import { MOCK_SUBJECTS, INITIAL_CLEARANCES } from '@/lib/store';
+import { MOCK_OFFICES, INITIAL_CLEARANCES } from '@/lib/store';
 import { ClearanceRequest } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/status-badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
 import { FileUp, Bell, LogOut, ChevronRight, FileText, Clock, ShieldCheck, GraduationCap, Calendar } from 'lucide-react';
 import Link from 'next/link';
 
 export default function StudentDashboard() {
   const [clearances, setClearances] = useState<ClearanceRequest[]>(INITIAL_CLEARANCES);
   const [isRequestOpen, setIsRequestOpen] = useState(false);
-  const [selectedSubject, setSelectedSubject] = useState<string>('');
+  const [selectedOffice, setSelectedOffice] = useState<string>('');
   const [deadlineDays] = useState(7);
 
   const stats = {
-    total: MOCK_SUBJECTS.length,
+    total: MOCK_OFFICES.length,
     cleared: clearances.filter(c => c.status === 'approved').length,
     pending: clearances.filter(c => c.status === 'pending').length,
   };
@@ -28,29 +27,29 @@ export default function StudentDashboard() {
 
   const handleRequest = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSubject) return;
+    if (!selectedOffice) return;
 
-    const subject = MOCK_SUBJECTS.find(s => s.id === selectedSubject);
-    if (!subject) return;
+    const office = MOCK_OFFICES.find(s => s.id === selectedOffice);
+    if (!office) return;
 
     const newRequest: ClearanceRequest = {
       id: `c${Date.now()}`,
       studentId: 's1',
       studentName: 'John Doe',
-      subjectId: subject.id,
-      subjectName: subject.name,
+      subjectId: office.id,
+      subjectName: office.name,
       status: 'pending',
       updatedAt: new Date().toISOString(),
-      proofName: 'Submission_Proof.pdf'
+      proofName: 'Clearance_Document.pdf'
     };
 
-    setClearances([...clearances.filter(c => c.subjectId !== subject.id), newRequest]);
+    setClearances([...clearances.filter(c => c.subjectId !== office.id), newRequest]);
     setIsRequestOpen(false);
-    setSelectedSubject('');
+    setSelectedOffice('');
   };
 
-  const getStatusForSubject = (subjectId: string) => {
-    return clearances.find(c => c.subjectId === subjectId);
+  const getStatusForOffice = (officeId: string) => {
+    return clearances.find(c => c.subjectId === officeId);
   };
 
   return (
@@ -86,8 +85,8 @@ export default function StudentDashboard() {
         {/* Welcome & Deadline Section */}
         <div className="grid md:grid-cols-3 gap-6">
           <div className="md:col-span-2 flex flex-col justify-center space-y-2">
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground">Dashboard</h1>
-            <p className="text-muted-foreground text-lg">Final Clearance • Academic Year 2024-2025</p>
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground">Student Portal</h1>
+            <p className="text-muted-foreground text-lg">Academic Clearance Status • Semester Finals</p>
           </div>
           <Card className="bg-primary border-none shadow-xl shadow-primary/20 overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10">
@@ -96,7 +95,7 @@ export default function StudentDashboard() {
             <CardContent className="pt-6">
               <div className="flex justify-between items-start relative z-10">
                 <div className="space-y-1">
-                  <p className="text-primary-foreground/70 text-xs font-bold uppercase tracking-widest">Filing Period Ends</p>
+                  <p className="text-primary-foreground/70 text-[10px] font-bold uppercase tracking-widest">Filing Period Ends</p>
                   <p className="text-4xl font-black text-primary-foreground tracking-tighter">{deadlineDays} Days Left</p>
                 </div>
                 <div className="p-2 bg-white/10 rounded-lg">
@@ -117,60 +116,60 @@ export default function StudentDashboard() {
           </div>
           <CardHeader className="flex flex-row items-center justify-between py-6">
             <div className="space-y-1">
-              <CardTitle className="text-xl font-bold">Overall Clearance Progress</CardTitle>
-              <CardDescription className="text-sm font-medium">Status: {stats.cleared} Cleared / {stats.total} Total Subjects</CardDescription>
+              <CardTitle className="text-xl font-bold tracking-tight">University Clearance Progress</CardTitle>
+              <CardDescription className="text-sm font-medium">Verification Status: {stats.cleared} Cleared / {stats.total} Total Departments</CardDescription>
             </div>
             <div className="text-4xl font-black text-primary tracking-tighter">{Math.round(progress)}%</div>
           </CardHeader>
         </Card>
 
-        {/* Subjects Grid */}
+        {/* Requirements Grid */}
         <div className="space-y-6">
           <div className="flex items-center justify-between border-b pb-4 border-primary/10">
-            <h2 className="text-2xl font-bold tracking-tight">Academic Requirements</h2>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">Departmental Requirements</h2>
             <Dialog open={isRequestOpen} onOpenChange={setIsRequestOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-primary font-bold shadow-lg shadow-primary/20 px-6 gap-2">
                   <FileUp className="w-4 h-4" />
-                  Submit Request
+                  File for Clearance
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-md">
                 <form onSubmit={handleRequest}>
                   <DialogHeader>
-                    <DialogTitle className="text-2xl font-bold">New Clearance Filing</DialogTitle>
+                    <DialogTitle className="text-2xl font-bold">Clearance Submission</DialogTitle>
                     <DialogDescription className="font-medium">
-                      Select the academic subject and attach required documentation.
+                      Select the university office and attach the required proof of compliance.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label htmlFor="subject" className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Course Subject</Label>
+                      <Label htmlFor="office" className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Office / Department</Label>
                       <select 
-                        id="subject"
+                        id="office"
                         className="w-full h-11 px-3 rounded-md border-2 border-input bg-background font-medium focus:border-primary outline-none transition-all"
-                        value={selectedSubject}
-                        onChange={(e) => setSelectedSubject(e.target.value)}
+                        value={selectedOffice}
+                        onChange={(e) => setSelectedOffice(e.target.value)}
                         required
                       >
-                        <option value="">Select a Course...</option>
-                        {MOCK_SUBJECTS.map(s => (
+                        <option value="">Select Office...</option>
+                        {MOCK_OFFICES.map(s => (
                           <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
                       </select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Supporting Document (PDF/JPG)</Label>
+                      <Label className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Verification Proof (PDF/Image)</Label>
                       <div className="border-2 border-dashed border-primary/20 rounded-xl p-8 flex flex-col items-center justify-center gap-2 hover:bg-primary/5 transition-all cursor-pointer group">
                         <FileUp className="w-10 h-10 text-primary/40 group-hover:text-primary transition-colors" />
                         <p className="text-sm font-bold text-muted-foreground group-hover:text-primary transition-colors">
-                          Click to browse or drag files here
+                          Click to upload or drag files
                         </p>
                       </div>
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button type="submit" className="w-full h-12 font-bold text-lg">Submit Filing</Button>
+                    <Button type="submit" className="w-full h-12 font-bold text-lg">Submit for Approval</Button>
                   </DialogFooter>
                 </form>
               </DialogContent>
@@ -178,17 +177,17 @@ export default function StudentDashboard() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {MOCK_SUBJECTS.map(subject => {
-              const req = getStatusForSubject(subject.id);
+            {MOCK_OFFICES.map(office => {
+              const req = getStatusForOffice(office.id);
               return (
-                <Card key={subject.id} className="border-2 border-transparent hover:border-primary/20 hover:shadow-xl transition-all duration-300 group overflow-hidden bg-card/50 backdrop-blur-sm">
+                <Card key={office.id} className="border-2 border-transparent hover:border-primary/20 hover:shadow-xl transition-all duration-300 group overflow-hidden bg-card/50 backdrop-blur-sm">
                   <CardHeader className="pb-4 border-b border-primary/5">
                     <div className="flex justify-between items-start">
                       <div className="space-y-1">
                         <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">
-                          {subject.name}
+                          {office.name}
                         </CardTitle>
-                        <CardDescription className="font-bold text-xs uppercase tracking-widest text-muted-foreground">Instructor: {subject.instructorName}</CardDescription>
+                        <CardDescription className="font-bold text-xs uppercase tracking-widest text-muted-foreground">Signatory: {office.signatoryName}</CardDescription>
                       </div>
                       <StatusBadge status={req?.status || 'not_started'} />
                     </div>
@@ -198,7 +197,7 @@ export default function StudentDashboard() {
                       <div className="p-4 bg-primary/5 rounded-lg border border-primary/10 flex gap-3 italic">
                         <FileText className="w-5 h-5 text-primary/60 shrink-0" />
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black uppercase text-primary tracking-widest not-italic">Faculty Note</p>
+                          <p className="text-[10px] font-black uppercase text-primary tracking-widest not-italic">Office Feedback</p>
                           <p className="text-foreground/80 leading-relaxed text-sm">"{req.remarks}"</p>
                         </div>
                       </div>
@@ -206,20 +205,20 @@ export default function StudentDashboard() {
                       <div className="flex items-center gap-3 text-muted-foreground">
                         <Clock className="w-4 h-4 opacity-50" />
                         <p>
-                          {req?.status === 'pending' ? 'Filing is currently being evaluated.' : 
-                           req?.status === 'approved' ? 'Final clearance criteria achieved.' :
-                           'No academic clearance filing submitted.'}
+                          {req?.status === 'pending' ? 'Evaluation in progress.' : 
+                           req?.status === 'approved' ? 'Clearance requirements satisfied.' :
+                           'No filing submitted for this department.'}
                         </p>
                       </div>
                     )}
                   </CardContent>
                   <CardFooter className="pt-2 flex justify-between items-center bg-muted/30 py-3">
                     <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                      Last Update: {req ? new Date(req.updatedAt).toLocaleDateString() : 'None'}
+                      Last Update: {req ? new Date(req.updatedAt).toLocaleDateString() : 'Never'}
                     </p>
                     {req?.status === 'approved' && (
                       <Button variant="ghost" size="sm" className="h-7 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/10 gap-1 pr-0">
-                        View Certificate <ChevronRight className="w-3 h-3" />
+                        View Signature <ChevronRight className="w-3 h-3" />
                       </Button>
                     )}
                   </CardFooter>
@@ -236,13 +235,13 @@ export default function StudentDashboard() {
               <ShieldCheck className="w-16 h-16 text-primary-foreground" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-4xl font-black text-foreground tracking-tighter">Clearance Accomplished</h2>
+              <h2 className="text-4xl font-black text-foreground tracking-tighter">Full University Clearance Issued</h2>
               <p className="text-muted-foreground text-lg max-w-xl mx-auto font-medium">
-                You have successfully fulfilled all academic requirements for the semester. Your digital clearance certificate is now available.
+                All departments have verified your eligibility. Your official clearance certificate for the current semester is now active.
               </p>
             </div>
             <Button className="bg-primary text-primary-foreground font-black px-12 h-14 text-lg shadow-xl shadow-primary/20 hover:scale-105 transition-transform">
-              Generate Digital Certificate
+              Download Official Certificate
             </Button>
           </div>
         )}

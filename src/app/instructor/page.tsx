@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from 'react';
-import { MOCK_SUBJECTS, INITIAL_CLEARANCES, MOCK_USERS } from '@/lib/store';
+import { MOCK_OFFICES, INITIAL_CLEARANCES } from '@/lib/store';
 import { ClearanceRequest, ClearanceStatus } from '@/lib/types';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/status-badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
-import { Search, Bell, LogOut, CheckCircle, XCircle, FileText, Filter, Users, Eye, Landmark } from 'lucide-react';
+import { Search, Bell, LogOut, CheckCircle, XCircle, FileText, Filter, Eye, Landmark } from 'lucide-react';
 import Link from 'next/link';
 
 export default function InstructorDashboard() {
@@ -62,8 +62,8 @@ export default function InstructorDashboard() {
               <span className="absolute top-2 right-2 w-2 h-2 bg-destructive rounded-full" />
             </Button>
             <div className="hidden md:flex flex-col items-end border-l pl-4 border-border ml-2">
-              <p className="text-sm font-bold text-foreground leading-none">Dr. Smith</p>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mt-1">Department of CS</p>
+              <p className="text-sm font-bold text-foreground leading-none">Admin Official</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mt-1">Registrar Office</p>
             </div>
             <Link href="/">
               <Button variant="ghost" size="icon">
@@ -77,12 +77,12 @@ export default function InstructorDashboard() {
       <main className="container mx-auto px-4 py-8 max-w-6xl space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground">Faculty Evaluation</h1>
-            <p className="text-muted-foreground text-lg">Review and validate student clearance submissions for evaluation.</p>
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground">Verification Queue</h1>
+            <p className="text-muted-foreground text-lg">Review and validate student clearance submissions for departmental approval.</p>
           </div>
           <div className="flex gap-3">
             <Button onClick={approveAll} variant="outline" className="border-2 font-bold hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-all">
-              Bulk Approve All
+              Bulk Validate Pending
             </Button>
           </div>
         </div>
@@ -104,13 +104,13 @@ export default function InstructorDashboard() {
               onClick={() => setActiveTab('all')}
               className="flex-1 md:flex-none font-bold"
             >
-              All Students
+              Master Record
             </Button>
           </div>
           <div className="relative w-full md:w-96">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Filter by name, ID or course..." 
+              placeholder="Search by student name or office..." 
               className="pl-10 h-11 border-2 focus:border-primary transition-all font-medium"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -132,7 +132,7 @@ export default function InstructorDashboard() {
                       <h3 className="font-extrabold text-xl text-foreground tracking-tight">{req.studentName}</h3>
                       <div className="flex items-center gap-3 mt-1">
                         <span className="text-sm font-bold text-primary px-2 py-0.5 bg-primary/5 rounded-md border border-primary/10 tracking-tight">{req.subjectName}</span>
-                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">• Updated {new Date(req.updatedAt).toLocaleDateString()}</span>
+                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">• Filed {new Date(req.updatedAt).toLocaleDateString()}</span>
                       </div>
                     </div>
                   </div>
@@ -144,37 +144,37 @@ export default function InstructorDashboard() {
                       <DialogTrigger asChild>
                         <Button variant="default" size="sm" className="font-bold gap-2 px-6" onClick={() => setSelectedRequest(req)}>
                           <Eye className="w-4 h-4" />
-                          Evaluate
+                          Verify
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="sm:max-w-xl">
                         <DialogHeader>
-                          <DialogTitle className="text-2xl font-black tracking-tight">Academic Evaluation</DialogTitle>
+                          <DialogTitle className="text-2xl font-black tracking-tight">Compliance Review</DialogTitle>
                           <DialogDescription className="font-bold text-primary uppercase tracking-widest text-[10px]">
-                            Student: {req.studentName} • {req.subjectName}
+                            Student: {req.studentName} • Department: {req.subjectName}
                           </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-6 py-6">
                           <div className="space-y-3">
-                            <Label className="font-black text-xs uppercase tracking-wider text-muted-foreground">Submission Evidence</Label>
+                            <Label className="font-black text-xs uppercase tracking-wider text-muted-foreground">Attached Evidence</Label>
                             <div className="bg-muted/50 rounded-2xl p-5 flex items-center justify-between border-2 border-primary/5">
                               <div className="flex items-center gap-4">
                                 <div className="p-3 bg-background rounded-xl shadow-sm border">
                                   <FileText className="w-8 h-8 text-primary" />
                                 </div>
                                 <div>
-                                  <p className="font-bold text-sm text-foreground">{req.proofName || 'Project_Submission_v1.pdf'}</p>
-                                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Document Evidence</p>
+                                  <p className="font-bold text-sm text-foreground">{req.proofName || 'Compliance_Doc.pdf'}</p>
+                                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Digital Filing</p>
                                 </div>
                               </div>
-                              <Button variant="outline" size="sm" className="font-bold border-2">Download</Button>
+                              <Button variant="outline" size="sm" className="font-bold border-2">Review</Button>
                             </div>
                           </div>
                           <div className="space-y-3">
-                            <Label htmlFor="remarks" className="font-black text-xs uppercase tracking-wider text-muted-foreground">Evaluation Feedback (Optional)</Label>
+                            <Label htmlFor="remarks" className="font-black text-xs uppercase tracking-wider text-muted-foreground">Reviewer Remarks</Label>
                             <Textarea 
                               id="remarks" 
-                              placeholder="Provide constructive feedback for the student if requirements are incomplete..."
+                              placeholder="Add administrative notes or requirements for re-submission..."
                               className="min-h-[120px] border-2 focus:border-primary transition-all font-medium p-4"
                               value={remark}
                               onChange={(e) => setRemark(e.target.value)}
@@ -188,14 +188,14 @@ export default function InstructorDashboard() {
                             onClick={() => handleDecision('denied')}
                           >
                             <XCircle className="w-5 h-5" />
-                            Deny
+                            Disapprove
                           </Button>
                           <Button 
                             className="flex-1 h-12 font-bold text-lg bg-emerald-600 hover:bg-emerald-700 shadow-xl shadow-emerald-200/50 gap-2"
                             onClick={() => handleDecision('approved')}
                           >
                             <CheckCircle className="w-5 h-5" />
-                            Validate
+                            Verify & Sign
                           </Button>
                         </DialogFooter>
                       </DialogContent>
@@ -209,8 +209,8 @@ export default function InstructorDashboard() {
               <div className="bg-primary/5 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Filter className="w-10 h-10 text-primary/20" />
               </div>
-              <h3 className="text-2xl font-black tracking-tight text-foreground">No Pending Evaluations</h3>
-              <p className="text-muted-foreground font-medium mt-2 max-w-sm mx-auto">Your evaluation queue is currently empty. All student filings have been processed.</p>
+              <h3 className="text-2xl font-black tracking-tight text-foreground">No Pending Verifications</h3>
+              <p className="text-muted-foreground font-medium mt-2 max-w-sm mx-auto">Your departmental queue is clear. All filings have been validated for this period.</p>
             </div>
           )}
         </div>

@@ -7,11 +7,11 @@ export type User = {
   role: Role;
 };
 
-export type Subject = {
+export type ClearanceOffice = {
   id: string;
   name: string;
-  instructorId: string;
-  instructorName: string;
+  signatoryId: string;
+  signatoryName: string;
 };
 
 export type ClearanceStatus = 'not_started' | 'pending' | 'approved' | 'denied';
@@ -20,7 +20,7 @@ export type ClearanceRequest = {
   id: string;
   studentId: string;
   studentName: string;
-  subjectId: string;
+  subjectId: string; // Keeping 'subjectId' internally to avoid breaking logic, but renaming label to Office
   subjectName: string;
   status: ClearanceStatus;
   remarks?: string;
